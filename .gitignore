@@ -1,0 +1,13 @@
+# Foundry
+cache/
+out/
+broadcast/
+
+# Local environment
+.env
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
