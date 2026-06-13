@@ -71,7 +71,9 @@ contract SignatureReplayTest is Test {
         vm.warp(10 days);
         uint256 deadline = block.timestamp - 1;
 
-        vm.expectRevert(abi.encodeWithSelector(SafeDistributor.AuthorizationExpired.selector, deadline));
+        vm.expectRevert(
+            abi.encodeWithSelector(SafeDistributor.AuthorizationExpired.selector, deadline)
+        );
         distributor.claim(payable(recipient), 2 ether, 0, deadline, "");
     }
 
@@ -108,14 +110,11 @@ contract SignatureReplayTest is Test {
         vm.deal(address(distributor), 2 ether);
 
         uint256 deadline = block.timestamp + 1 days;
-        bytes32 digest =
-            distributor.claimDigest(address(rejectingRecipient), 2 ether, 0, deadline);
+        bytes32 digest = distributor.claimDigest(address(rejectingRecipient), 2 ether, 0, deadline);
         bytes memory signature = _sign(SIGNER_PRIVATE_KEY, digest);
 
         vm.expectRevert(SafeDistributor.TransferFailed.selector);
-        distributor.claim(
-            payable(address(rejectingRecipient)), 2 ether, 0, deadline, signature
-        );
+        distributor.claim(payable(address(rejectingRecipient)), 2 ether, 0, deadline, signature);
 
         assertEq(distributor.nonces(address(rejectingRecipient)), 0);
         assertEq(address(distributor).balance, 2 ether);

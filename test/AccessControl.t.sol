@@ -27,7 +27,9 @@ contract AccessControlTest is Test {
         SafeTreasury treasury = new SafeTreasury(owner);
         vm.deal(address(treasury), 10 ether);
 
-        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, attacker));
+        vm.expectRevert(
+            abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, attacker)
+        );
         vm.prank(attacker);
         treasury.withdraw(payable(attacker), 10 ether);
 

@@ -40,11 +40,11 @@ contract SafeDistributor is EIP712 {
         uint256 nonce,
         uint256 deadline,
         bytes calldata signature
-    )
-        external
-    {
+    ) external {
         if (recipient == address(0)) revert InvalidRecipient();
         if (amount == 0) revert InvalidAmount();
+        // A small validator-controlled timestamp drift is acceptable for an explicit claim expiry.
+        // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp > deadline) revert AuthorizationExpired(deadline);
 
         uint256 expectedNonce = nonces[recipient];
@@ -65,12 +65,7 @@ contract SafeDistributor is EIP712 {
         emit Claimed(recipient, amount, nonce, digest);
     }
 
-    function claimDigest(
-        address recipient,
-        uint256 amount,
-        uint256 nonce,
-        uint256 deadline
-    )
+    function claimDigest(address recipient, uint256 amount, uint256 nonce, uint256 deadline)
         public
         view
         returns (bytes32)
